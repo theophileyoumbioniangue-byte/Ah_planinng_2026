@@ -1,0 +1,2439 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Pro 2026</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #121212;
+            --surface-color: #1e1e1e;
+            --border-color: #333;
+            --text-primary: #e0e0e0;
+            --text-secondary: #a0a0a0;
+            --input-bg: #2c2c2c;
+            --accent-blue: #2979ff;
+            --color-morning: #4caf50;
+            --color-apm: #ff9800;
+            --color-evening: #f44336;
+            --pv-color: #90caf9;
+            --r-color: #81c784;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-size: 14px;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+        }
+
+        /* Sidebar */
+        aside {
+            width: 250px;
+            background: var(--surface-color);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        aside h2 {
+            margin: 0 0 30px 0;
+            font-size: 1.2rem;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        nav button {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 12px 15px;
+            cursor: pointer;
+            font-size: 1rem;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        nav button:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+        }
+
+        nav button.active {
+            background: var(--accent-blue);
+            color: #fff;
+            font-weight: 500;
+        }
+
+        /* Main Content */
+        main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            position: relative;
+        }
+
+        .view-section {
+            display: none;
+            height: 100%;
+        }
+
+        .view-section.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- DASHBOARD VIEW --- */
+        .dash-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .dash-card {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 140px;
+            /* Standardize card height */
+        }
+
+        .dash-card h3 {
+            margin: 0 0 10px 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .big-stat {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .sub-stat {
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        /* --- CLIENTS VIEW --- */
+        .clients-container {
+            height: 100%;
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 20px;
+        }
+
+        .client-form {
+            background: var(--surface-color);
+            padding: 20px;
+            border-radius: 8px;
+            overflow-y: auto;
+        }
+
+        .client-list {
+            background: var(--surface-color);
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            color: #fff;
+            border-radius: 6px;
+            font-family: inherit;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            background: var(--accent-blue);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        .search-bar {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .client-table-wrapper {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: auto;
+        }
+
+        table.client-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table.client-table th,
+        table.client-table td {
+            padding: 8px 6px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        table.client-table th {
+            background: #252525;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            resize: horizontal;
+            overflow: hidden;
+            min-width: 50px;
+        }
+
+        /* Remove complex sticky columns to allow free resizing */
+        table.client-table th:nth-child(1),
+        table.client-table td:nth-child(1),
+        table.client-table th:nth-child(2),
+        table.client-table td:nth-child(2) {
+            position: static;
+            background: transparent;
+            border-right: 1px solid var(--border-color);
+            width: auto;
+            min-width: auto;
+            max-width: none;
+            overflow: visible;
+            text-overflow: clip;
+        }
+
+        table.client-table tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        table.client-table tr.selected-row {
+            background-color: rgba(41, 121, 255, 0.15) !important;
+            border-left: 4px solid var(--accent-blue) !important;
+        }
+
+        /* Elegant Buttons */
+        .btn-minimal {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-minimal:hover {
+            border-color: var(--text-primary);
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .btn-ghost {
+            width: 100%;
+            background: transparent;
+            border: 1px dashed var(--border-color);
+            color: var(--text-secondary);
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-top: 5px;
+            transition: all 0.2s;
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--text-primary);
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .btn-danger-text {
+            background: transparent;
+            border: none;
+            color: #ef5350;
+            /* Softer red */
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            opacity: 0.8;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-danger-text:hover {
+            opacity: 1;
+            background: rgba(239, 83, 80, 0.1);
+            border-radius: 6px;
+        }
+
+        .btn-icon-action {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 4px;
+            transition: background 0.2s;
+            font-size: 1rem;
+            line-height: 1;
+            opacity: 0.7;
+        }
+
+        .btn-icon-action:hover {
+            background: rgba(255, 255, 255, 0.1);
+            opacity: 1;
+        }
+
+        .btn-edit-icon {
+            color: #ffb74d;
+        }
+
+        .btn-del-icon {
+            color: #e57373;
+        }
+
+        /* --- PLANNING VIEW (Imported Styles) --- */
+        .planning-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            background: var(--surface-color);
+            padding: 10px;
+            border-radius: 8px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .week-total-display {
+            background: #2c2c2c;
+            padding: 5px 12px;
+            border-radius: 4px;
+            border: 1px solid #444;
+            font-size: 0.9rem;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .planning-container {
+            /* padding: 15px; */
+            width: 100%;
+            /* max-width: 1600px; */
+            /* margin: 0 auto; */
+            overflow-x: auto;
+            /* Allow scrolling on small screens */
+        }
+
+        .week-view {
+            display: grid;
+            grid-template-columns: 80px repeat(4, minmax(0, 1fr)) 90px;
+            gap: 1px;
+            background-color: var(--border-color);
+            border: 1px solid var(--border-color);
+            min-width: 800px;
+            /* Ensure generic width on mobile */
+        }
+
+        .grid-header {
+            background-color: var(--surface-color);
+            padding: 10px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .day-header {
+            background: var(--surface-color);
+            text-align: center;
+            padding: 5px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .total-cell {
+            background: var(--surface-color);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .slot {
+            background-color: var(--bg-color);
+            padding: 5px;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            border-left: 3px solid transparent;
+            position: relative;
+            /* For autocomplete */
+        }
+
+        .slot:hover {
+            background-color: #1a1a1a;
+        }
+
+        .slot.is-empty {
+            background-color: #000 !important;
+        }
+
+        .slot.is-empty input {
+            background-color: #000 !important;
+            border-color: #000 !important;
+            color: #111 !important;
+        }
+
+        .slot.is-empty .slot-label,
+        .slot.is-empty button {
+            opacity: 0 !important;
+        }
+
+        .slot.is-empty:hover input,
+        .slot.is-empty:hover .slot-label,
+        .slot.is-empty:hover button {
+            opacity: 1 !important;
+            background-color: #1a1a1a !important;
+            color: #eee !important;
+        }
+
+        .slot.type-matin {
+            border-left-color: var(--color-morning);
+        }
+
+        .slot.type-apm1,
+        .slot.type-apm2 {
+            border-left-color: var(--color-apm);
+        }
+
+        .slot.type-soir {
+            border-left-color: var(--color-evening);
+        }
+
+        .slot input {
+            width: 100%;
+            background: var(--input-bg);
+            border: none;
+            color: #eee;
+            padding: 4px;
+            border-radius: 3px;
+            margin-bottom: 2px;
+        }
+
+        .slot-label {
+            font-size: 0.7rem;
+            color: #777;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2px;
+        }
+
+        .row-flex {
+            display: flex;
+            gap: 4px;
+        }
+
+        .price-group {
+            display: flex;
+            gap: 2px;
+        }
+
+        .wt-pv {
+            color: var(--pv-color);
+        }
+
+        .wt-r {
+            color: var(--r-color);
+        }
+
+        input.client-name {
+            font-weight: 600;
+            color: #fff;
+        }
+
+        input.pv-input {
+            text-align: center;
+            color: var(--pv-color);
+            font-style: italic;
+        }
+
+        input.r-input {
+            text-align: center;
+            color: var(--r-color);
+            font-weight: bold;
+        }
+
+        input.note-input {
+            font-style: italic;
+            color: #aaa;
+            border-bottom: 1px solid #333;
+        }
+
+        /* Autocomplete */
+        .autocomplete-list {
+            position: absolute;
+            background: #222;
+            width: 100%;
+            max-height: 150px;
+            overflow-y: auto;
+            z-index: 100;
+            display: none;
+            border: 1px solid #444;
+            top: 25px;
+            /* Adjust based on input height */
+        }
+
+        .autocomplete-item {
+            padding: 8px;
+            cursor: pointer;
+            border-bottom: 1px solid #444;
+        }
+
+        .autocomplete-item:hover {
+            background: #444;
+        }
+
+        /* Stats Modal */
+        #statsModal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: var(--surface-color);
+            padding: 20px;
+            border-radius: 8px;
+            width: 800px;
+            max-width: 95%;
+            max-height: 90vh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .stats-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .stats-table th,
+        .stats-table td {
+            border: 1px solid #444;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .stats-table th {
+            background: #333;
+        }
+
+        /* Mobile / Responsive adjustments */
+        @media (max-width: 768px) {
+            aside {
+                position: fixed;
+                left: -250px;
+                height: 100%;
+                z-index: 3000;
+                transition: left 0.3s;
+            }
+
+            aside.open {
+                left: 0;
+            }
+
+            .mobile-menu-btn {
+                display: block !important;
+                margin-right: 15px;
+            }
+
+            main {
+                padding: 10px;
+                width: 100%;
+            }
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        @media print {
+
+            aside,
+            .mobile-menu-btn {
+                display: none;
+            }
+
+            body {
+                height: auto;
+                display: block;
+                background: white;
+                color: black;
+            }
+
+            main {
+                padding: 0;
+                overflow: visible;
+            }
+
+            .view-section {
+                display: none;
+            }
+
+            #view-planning {
+                display: block;
+            }
+
+            .planning-header,
+            .print-only {
+                display: none;
+            }
+
+            /* Undo Toast */
+            #undoToast {
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                background: #333;
+                color: white;
+                padding: 15px 25px;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+                display: none;
+                align-items: center;
+                gap: 15px;
+                z-index: 5000;
+                border: 1px solid #555;
+                animation: slideIn 0.3s ease-out;
+            }
+
+            @keyframes slideIn {
+                from {
+                    transform: translateY(100px);
+                    opacity: 0;
+                }
+
+                to {
+                    transform: translateY(0);
+                    opacity: 1;
+                }
+            }
+
+            /* Hide Empty Mode */
+            .hide-empty-mode .slot.is-empty {
+                min-height: 40px;
+                background: #1a1a1a;
+                justify-content: center;
+                align-items: center;
+                opacity: 0.5;
+                cursor: pointer;
+            }
+
+            .hide-empty-mode .slot.is-empty>*:not(.slot-label) {
+                display: none !important;
+            }
+
+            .hide-empty-mode .slot.is-empty::after {
+                content: "+";
+                color: #555;
+                font-size: 1.5rem;
+                font-weight: bold;
+            }
+
+            .hide-empty-mode .slot.is-empty:hover {
+                opacity: 1;
+                background: #252525;
+            }
+
+            .week-view {
+                border: 2px solid #000;
+                min-width: 0;
+            }
+
+            .grid-header,
+            .day-header,
+            .slot,
+            .total-cell {
+                background: white !important;
+                color: black !important;
+                border-color: #ccc !important;
+            }
+
+            input {
+                color: black !important;
+                padding: 0;
+            }
+
+            .print-only {
+                display: block !important;
+                text-align: center;
+                font-size: 14pt;
+                margin-bottom: 10px;
+                font-weight: bold;
+            }
+        }
+
+        .print-only {
+            display: none;
+        }
+
+        .nav-select {
+            background: #2c2c2c;
+            color: #fff;
+            border: 1px solid #333;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.95rem;
+            min-width: 120px;
+        }
+
+        .nav-select:focus {
+            border-color: var(--accent-blue);
+            outline: none;
+        }
+
+
+
+        /* Toggle Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 20px;
+            margin-left: 10px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #555;
+            transition: .4s;
+            border-radius: 20px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: var(--accent-blue);
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(20px);
+        }
+
+
+        option {
+            background: var(--bg-color);
+            color: #fff;
+        }
+
+        /* Autocomplete Styles */
+        .autocomplete-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: #2c2c2c;
+            border: 1px solid #444;
+            z-index: 100;
+            border-radius: 4px;
+            max-height: 200px;
+            overflow-y: auto;
+            display: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .autocomplete-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #333;
+        }
+
+        .autocomplete-item:hover {
+            background: #3d3d3d;
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside>
+        <h2>⚡ Dashboard Pro</h2>
+        <nav>
+            <button class="active" onclick="app.nav('home')">🏠 Accueil</button>
+            <button onclick="app.nav('planning')">📅 Planning 2026</button>
+            <button onclick="app.nav('clients')">👥 BDD2026AH</button>
+            <button onclick="app.nav('potential')">⭐ Potentiels</button>
+            <button onclick="app.nav('problematic')">⚠️ Problématique</button>
+            <button onclick="app.nav('notes')">📝 Notes</button>
+        </nav>
+    </aside>
+
+    <main>
+        <!-- VIEW: HOME -->
+        <div id="view-home" class="view-section active">
+            <h1>Bienvenue sur votre Dashboard</h1>
+            <div class="dash-grid">
+                <div class="dash-card">
+                    <h3>Chiffre d'Affaires (Année)</h3>
+                    <div class="big-stat" id="dashTotalR">0€</div>
+                    <div class="sub-stat">Prévisionnel: <span id="dashTotalPV">0€</span></div>
+                </div>
+                <div class="dash-card">
+                    <h3>Tendance</h3>
+                    <div class="big-stat" id="dashTrend">--</div>
+                    <div class="sub-stat">Écart R vs PV</div>
+                </div>
+                <div class="dash-card" onclick="app.nav('clients')" style="cursor:pointer">
+                    <h3>Base Clients</h3>
+                    <div class="big-stat" id="dashClientCount">0</div>
+                    <div class="sub-stat">Clients Enregistrés</div>
+                </div>
+            </div>
+
+            <!-- NOTIFICATIONS AREA -->
+            <h3 id="notifTitle"
+                style="margin-top:20px; margin-bottom:10px; border-left:4px solid var(--accent-blue); padding-left:10px; display:none; font-size:1rem;">
+                🔔 Rappels & Messages</h3>
+            <div id="notifContainer" class="dash-grid" style="margin-top:0;"></div>
+        </div>
+
+        <!-- VIEW: PLANNING -->
+        <!-- VIEW: PLANNING -->
+        <div id="view-planning" class="view-section" style="padding:0;">
+            <div class="planning-header">
+                <div class="header-left">
+                    <button class="mobile-menu-btn" onclick="app.toggleSidebar()">☰</button>
+                    <h2>Planning 2026 <small id="currentWeekDisplay"
+                            style="color:var(--accent-blue); margin-left:10px; font-size:0.9rem;"></small></h2>
+                    <div class="week-total-display">
+                        Semaine: <span id="headerTotalPV" class="wt-pv">0€</span> <span
+                            style="font-size:0.8em;color:#666">PV</span> |
+                        <span id="headerTotalR" class="wt-r">0€</span> <span style="font-size:0.8em;color:#666">R</span>
+                    </div>
+                </div>
+                <div class="controls">
+                    <select id="monthSelect" onchange="app.changeMonth(this.value)" class="nav-select">
+                        <option value="0">Janvier 2026</option>
+                        <option value="1">Février 2026</option>
+                        <option value="2">Mars 2026</option>
+                        <option value="3">Avril 2026</option>
+                        <option value="4">Mai 2026</option>
+                        <option value="5">Juin 2026</option>
+                        <option value="6">Juillet 2026</option>
+                        <option value="7">Août 2026</option>
+                        <option value="8">Septembre 2026</option>
+                        <option value="9">Octobre 2026</option>
+                        <option value="10">Novembre 2026</option>
+                        <option value="11">Décembre 2026</option>
+                    </select>
+                    <select id="weekSelect" onchange="app.changeWeek(this.value)" class="nav-select"></select>
+                    <button id="toggleEmptyBtn" onclick="app.toggleEmpty()"
+                        style="background:#2c2c2c; border:1px solid #555; padding:5px 10px; font-size:1.2rem;"
+                        title="Masquer les vides">👁️</button>
+                    <button onclick="app.clearWeek()"
+                        style="background:transparent; border:1px solid #f44336; color:#f44336; padding:5px 10px;"
+                        title="Effacer la semaine">🗑️ Semaine</button>
+                    <button style="border-color:#ff9800; color:#ff9800" onclick="app.showStats()">📊 Totaux</button>
+                    <button onclick="app.genPDF()">📄 PDF</button>
+                </div>
+            </div>
+
+            <div class="planning-container" id="contentToPrint">
+                <div id="printHeader" class="print-only print-header"></div>
+                <div class="week-view" id="scheduleGrid"></div>
+            </div>
+        </div>
+
+
+        <!-- VIEW: CLIENTS (BDD2026AH) -->
+        <div id="view-clients" class="view-section">
+            <div
+                style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:15px;">
+                <h1 style="margin:0">👥 BDD2026AH</h1>
+                <div style="display:flex; gap:10px; align-items:center;">
+                    <label class="btn-minimal"
+                        style="cursor:pointer; background:var(--accent-blue); color:white; border:none;">
+                        📥 Importer Excel
+                        <input type="file" accept=".xlsx, .xls" style="display:none;" onchange="app.importExcel(this)">
+                    </label>
+                    <button onclick="app.exportExcel()"
+                        style="background:#2c2c2c; border:1px solid #444; color:#fff; padding:8px 15px; border-radius:6px; cursor:pointer;">📤
+                        Exporter BDD</button>
+                    <button onclick="app.clearForm()"
+                        style="background:#2c2c2c; border:1px solid #444; color:#fff; padding:8px 15px; border-radius:6px; cursor:pointer;">Nouveau
+                        Client</button>
+                    <button onclick="app.clearDB()"
+                        style="background:transparent; border:1px solid #f44336; color:#f44336; padding:8px 15px; border-radius:6px; cursor:pointer;">Vider
+                        BDD</button>
+                </div>
+            </div>
+
+            <!-- FICHE D'ENREGISTREMENT -->
+            <div class="dash-card" style="margin-bottom:25px; padding:20px; border:1px solid #333;">
+                <h3 style="margin-top:0; border-bottom:1px solid #333; padding-bottom:10px; margin-bottom:20px;">📝
+                    Fiche
+                    d'Enregistrement</h3>
+                <form id="clientForm" onsubmit="app.saveClientForm(event)">
+                    <input type="hidden" id="c_id">
+                    <div
+                        style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:15px; margin-bottom:15px;">
+                        <div class="form-group">
+                            <label>Nom & Prénom</label>
+                            <input type="text" id="c_nom" class="form-control" placeholder="Ex: ZAID Adil" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Adresse</label>
+                            <input type="text" id="c_adresse" class="form-control" placeholder="Rue, n°...">
+                        </div>
+                        <div class="form-group">
+                            <label>CPD (Complément)</label>
+                            <input type="text" id="c_cpd" class="form-control" placeholder="Bât, étage...">
+                        </div>
+                        <div class="form-group">
+                            <label>Code Postal</label>
+                            <input type="text" id="c_cp" class="form-control" placeholder="75010" maxlength="5"
+                                oninput="app.handleGeoForm(this, 'cp')">
+                        </div>
+                        <div class="form-group">
+                            <label>Ville</label>
+                            <input type="text" id="c_ville" class="form-control" placeholder="Paris"
+                                oninput="app.handleGeoForm(this, 'city')">
+                        </div>
+                    </div>
+                    <div
+                        style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:15px; margin-bottom:15px;">
+                        <div class="form-group">
+                            <label>Téléphone</label>
+                            <input type="tel" id="c_tel" class="form-control" placeholder="06 ...">
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="c_mail" class="form-control" placeholder="exemple@mail.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Séances</label>
+                            <input type="number" id="c_nds" class="form-control" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Note / BAO</label>
+                            <input type="text" id="c_note" class="form-control" placeholder="Observations...">
+                        </div>
+                    </div>
+                    <div style="text-align:right;">
+                        <button type="submit"
+                            style="background:var(--primary-color); border:none; color:white; padding:10px 25px; border-radius:6px; font-weight:bold; cursor:pointer;">💾
+                            Enregistrer le Client</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- TABLE DES CLIENTS -->
+            <div class="dash-card" style="padding:0; overflow:hidden;">
+                <div
+                    style="padding:15px; background:#2c2c2c; border-bottom:1px solid #333; display:flex; justify-content:space-between; align-items:center;">
+                    <h3 style="margin:0">Liste des Clients</h3>
+                    <div style="display:flex; gap:10px;">
+                        <select id="deptSelect" class="form-control" style="width:150px;"
+                            onchange="app.filterDept(this.value)">
+                            <option value="all">Tous les dép.</option>
+                        </select>
+                        <input type="text" id="clientSearch" class="form-control" style="width:250px;"
+                            placeholder="Rechercher..." oninput="app.filterBySearch()">
+                    </div>
+                </div>
+                <div style="overflow:auto; max-height:600px;">
+                    <table class="client-table">
+                        <thead>
+                            <tr>
+                                <th style="width:40px; text-align:center">⭐</th>
+                                <th style="width:40px; text-align:center">⚠️</th>
+                                <th onclick="app.toggleSort('nom')" style="cursor:pointer">Nom & Prénom <span
+                                        id="sort-nom">▲</span></th>
+                                <th>Adresse</th>
+                                <th>CPD</th>
+                                <th onclick="app.toggleSort('cp')" style="cursor:pointer">CP <span id="sort-cp"></span>
+                                </th>
+                                <th onclick="app.toggleSort('ville')" style="cursor:pointer">Ville <span
+                                        id="sort-ville"></span></th>
+                                <th>Tél</th>
+                                <th>Mail</th>
+                                <th onclick="app.toggleSort('nds')" style="cursor:pointer; text-align:center">Séances
+                                    <span id="sort-nds"></span>
+                                </th>
+                                <th>Note</th>
+                                <th style="text-align:center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clientTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: POTENTIAL -->
+        <div id="view-potential" class="view-section">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <h1 style="margin:0">⭐ Clients Potentiels</h1>
+            </div>
+            <div class="dash-card" style="padding:0; overflow:hidden;">
+                <div style="overflow:auto; max-height:800px;">
+                    <table class="client-table">
+                        <thead>
+                            <tr>
+                                <th style="width:40px; text-align:center">⭐</th>
+                                <th>Nom & Prénom</th>
+                                <th>Adresse</th>
+                                <th>CPD</th>
+                                <th>CP</th>
+                                <th>Ville</th>
+                                <th>Tél</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="potentialTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: PROBLEMATIC -->
+        <div id="view-problematic" class="view-section">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <h1 style="margin:0">⚠️ Clients Problématiques</h1>
+            </div>
+            <div class="dash-card" style="padding:0; overflow:hidden;">
+                <div style="overflow:auto; max-height:800px;">
+                    <table class="client-table">
+                        <thead>
+                            <tr>
+                                <th style="width:40px; text-align:center">⚠️</th>
+                                <th>Nom & Prénom</th>
+                                <th>Adresse</th>
+                                <th>CPD</th>
+                                <th>CP</th>
+                                <th>Ville</th>
+                                <th>Tél</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="problematicTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: NOTES -->
+        <div id="view-notes" class="view-section">
+            <div class="dash-card"
+                style="height:100%; display:flex; flex-direction:column; padding:0; overflow:hidden; border:none; background:transparent;">
+                <div
+                    style="padding:15px; background:var(--surface-color); border:1px solid var(--border-color); border-radius:12px 12px 0 0; display:flex; justify-content:space-between; align-items:center;">
+                    <div style="display:flex; gap:10px; align-items:center;">
+                        <h2 style="margin:0; font-size:1.2rem; color:white;">📝 Suivi des Notes</h2>
+                    </div>
+
+                    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                        <form onsubmit="app.saveManualNote(event)" style="display:flex; gap:10px; align-items:center;">
+                            <input type="hidden" id="manualNoteId">
+                            <div style="position:relative;">
+                                <input type="text" id="note_client_name" class="form-control" style="width:200px;"
+                                    placeholder="Choisir un client..." oninput="app.handleAutoNote(this)">
+                                <div class="autocomplete-list"></div>
+                            </div>
+                            <input type="text" id="note_text" class="form-control" style="width:300px;"
+                                placeholder="Écrire une note...">
+                            <button type="submit"
+                                style="background:var(--accent-blue); border:none; color:white; padding:8px 15px; border-radius:4px; font-weight:bold; cursor:pointer;">➕
+                                Ajouter</button>
+                        </form>
+                        <div style="width:1px; height:24px; background:#444; margin:0 10px;"></div>
+                        <input type="text" class="form-control" style="width:200px;" placeholder="Rechercher..."
+                            oninput="app.renderNotes(this.value)">
+                    </div>
+                </div>
+                <div
+                    style="flex:1; overflow:auto; background:var(--surface-color); border:1px solid var(--border-color); border-top:none; border-radius:0 0 12px 12px;">
+                    <table class="client-table" style="margin:0;">
+                        <thead style="position:sticky; top:0; z-index:10;">
+                            <tr>
+                                <th style="width:120px;">Date</th>
+                                <th style="width:250px;">Client</th>
+                                <th>Note / Observation</th>
+                            </tr>
+                        </thead>
+                        <tbody id="notesTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="statsModal">
+        <div class="modal-content">
+            <div class="modal-header"
+                style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <span style="font-weight:bold; font-size:1.2rem;">Bilan Annuel Complet - 2026</span>
+                <button onclick="document.getElementById('statsModal').style.display='none'"
+                    style="background:#d32f2f; border:none; color:white; padding:5px 10px; cursor:pointer;">X</button>
+            </div>
+            <table class="stats-table">
+                <thead>
+                    <tr>
+                        <th>Mois</th>
+                        <th style="color:var(--pv-color)">PV (Prévisionnel)</th>
+                        <th style="color:var(--r-color)">R (Réalisé)</th>
+                        <th>Écart</th>
+                    </tr>
+                </thead>
+                <tbody id="statsBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Undo Toast Removed -->
+
+    <datalist id="priceOptions">
+        <option value="10"></option>
+        <option value="20"></option>
+        <option value="30"></option>
+        <option value="40"></option>
+        <option value="50"></option>
+        <option value="60"></option>
+        <option value="70"></option>
+        <option value="80"></option>
+        <option value="100"></option>
+        <option value="120"></option>
+        <option value="150"></option>
+        <option value="200"></option>
+    </datalist>
+
+    <script>
+        const app = {
+            data: {}, // Planning Data
+            clients: [], // Client DB
+            history: [], // Undo stack
+            clientSort: { key: 'nom', dir: 1 }, // Sorting state
+            deptFilter: 'all',
+            year: 2026, month: 0, week: 0,
+            showEmpty: true,
+            manualNotes: [], // Added for manual notes
+            selectedId: null, // Track selected client for highlighting
+
+            init() {
+                this.load();
+                // Clean existing clients on load
+                if (this.clients && this.clients.length > 0) {
+                    this.clients = this.clients.map(c => this.cleanClientData(c));
+                    this.save();
+                }
+                this.renderNav();
+                this.renderHome();
+
+                // Set initial date to current month if in 2026
+                const now = new Date();
+                if (now.getFullYear() === this.year) {
+                    this.month = now.getMonth();
+                }
+
+                this.initPlanning();
+                this.renderClients();
+
+                // Fill with initial data if empty
+                if (this.clients.length === 0) this.importInitialData();
+
+                // Hide autocomplete on outside click
+                document.addEventListener('click', e => {
+                    if (!e.target.closest('.slot')) document.querySelectorAll('.autocomplete-list').forEach(x => x.style.display = 'none');
+                });
+
+                // One-time Repair/Migration
+                // setTimeout(() => this.repairDB(), 1000); // Delay slightly to ensure load
+            },
+
+            load() {
+                this.data = JSON.parse(localStorage.getItem('planningData_2026') || '{}');
+                this.clients = JSON.parse(localStorage.getItem('clientDB_2026_AH') || '[]');
+                this.manualNotes = JSON.parse(localStorage.getItem('manualNotes_2026') || '[]');
+            },
+            save() {
+                localStorage.setItem('planningData_2026', JSON.stringify(this.data));
+                localStorage.setItem('clientDB_2026_AH', JSON.stringify(this.clients));
+                localStorage.setItem('manualNotes_2026', JSON.stringify(this.manualNotes));
+                this.renderHome(); // Update client count on home
+            },
+
+            cleanClientData(c) {
+                // 1. Extract CPD from Adresse (content in parentheses)
+                if (c.adresse && c.adresse.includes('(')) {
+                    const matches = c.adresse.match(/\(([^)]+)\)/g);
+                    if (matches) {
+                        matches.forEach(m => {
+                            const content = m.replace(/[()]/g, '').trim();
+                            c.cpd = (c.cpd ? c.cpd + " " : "") + content;
+                            c.adresse = c.adresse.replace(m, '').trim();
+                        });
+                        c.adresse = c.adresse.replace(/\s+/g, ' ').trim();
+                    }
+                }
+
+                // 2. If CP is empty but Ville has a 5-digit code
+                if (!c.cp || c.cp.trim() === "") {
+                    const match = (c.ville || "").match(/\b(\d{5})\b/);
+                    if (match) {
+                        c.cp = match[1];
+                        c.ville = c.ville.replace(match[0], '').replace(/[()]/g, '').trim();
+                    }
+                }
+                // 3. Also clean Ville if it still has parentheses/extra CP
+                if (c.ville) {
+                    c.ville = c.ville.replace(/\b\d{5}\b/g, '').replace(/[()]/g, '').trim();
+                }
+                return c;
+            },
+
+            nav(view) {
+                document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+                document.getElementById(`view-${view}`).classList.add('active');
+                document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+
+                // Highlight active button
+                const btn = Array.from(document.querySelectorAll('nav button')).find(b => b.getAttribute('onclick').includes(`'${view}'`));
+                if (btn) btn.classList.add('active');
+
+                if (window.innerWidth <= 768) {
+                    document.querySelector('aside').classList.remove('open');
+                }
+
+                if (view === 'home') this.renderHome();
+                if (view === 'clients') this.renderClients();
+                if (view === 'potential') this.renderPotential();
+                if (view === 'problematic') this.renderProblematic();
+                if (view === 'planning') setTimeout(() => this.initPlanning(), 50);
+                if (view === 'notes') this.renderNotes();
+            },
+
+            /* --- BDD2026AH LOGIC --- */
+            renderClients() {
+                const tbody = document.getElementById('clientTableBody');
+                if (!tbody) return;
+                tbody.innerHTML = '';
+
+                const searchVal = (document.getElementById('clientSearch')?.value || '').toLowerCase();
+                const deptVal = this.deptFilter;
+
+                this.updateDeptOptions();
+
+                const filtered = this.clients.filter(c => {
+                    // Show all in main BDD except maybe deleted ones (but we don't have isDeleted yet)
+                    // We just filter by search and dept now.
+
+                    const matchSearch = c.nom.toLowerCase().includes(searchVal) ||
+                        (c.ville || '').toLowerCase().includes(searchVal) ||
+                        (c.tel || '').includes(searchVal);
+
+                    const dept = (c.cp || '').substring(0, 2);
+                    const matchDept = deptVal === 'all' || dept === deptVal;
+
+                    return matchSearch && matchDept;
+                });
+
+                // Apply Sorting
+                const { key, dir } = this.clientSort;
+                filtered.sort((a, b) => {
+                    let valA = a[key] || '';
+                    let valB = b[key] || '';
+
+                    if (typeof valA === 'string') valA = valA.toLowerCase();
+                    if (typeof valB === 'string') valB = valB.toLowerCase();
+
+                    if (valA < valB) return -1 * dir;
+                    if (valA > valB) return 1 * dir;
+                    return 0;
+                });
+
+                // Update arrows in headers
+                ['nom', 'cp', 'ville', 'nds'].forEach(k => {
+                    const el = document.getElementById(`sort-${k}`);
+                    if (el) {
+                        if (key === k) el.textContent = dir === 1 ? '▲' : '▼';
+                        else el.textContent = '';
+                    }
+                });
+
+                // Update count (Normal + Problematic)
+                const activeCount = this.clients.filter(c => !c.isPotential).length;
+                const countEl = document.getElementById('dashClientCount');
+                if (countEl) countEl.textContent = activeCount;
+
+                let html = '';
+                filtered.forEach(c => {
+                    const star = c.isPotential ? '⭐' : '☆';
+                    const isProb = c.isProblematic;
+                    const isPot = c.isPotential;
+                    const isSel = this.selectedId === c.id;
+
+                    let nameTdStyle = '';
+                    if (isProb) nameTdStyle = 'style="background-color:#ff9800; color:#fff; border-radius:4px; padding:4px 8px;"';
+                    else if (isPot) nameTdStyle = 'style="background-color:#4caf50; color:#fff; border-radius:4px; padding:4px 8px;"';
+
+                    const selClass = isSel ? 'selected-row' : '';
+
+                    html += `
+                        <tr class="${selClass}" onclick="app.selectClient(${c.id})">
+                            <td style="text-align:center; cursor:pointer; font-size:1.2rem" onclick="event.stopPropagation(); app.togglePotential(${c.id})">${star}</td>
+                            <td style="text-align:center; cursor:pointer; font-size:1.2rem" onclick="event.stopPropagation(); app.toggleProblematic(${c.id})">⚠️</td>
+                            <td><div ${nameTdStyle}><strong>${c.nom}</strong></div></td>
+                            <td style="font-size:0.85rem; color:#aaa">${c.adresse || ''}</td>
+                            <td style="font-size:0.85rem; color:#888">${c.cpd || ''}</td>
+                            <td>${c.cp || ''}</td>
+                            <td>${c.ville || ''}</td>
+                            <td><span style="color:#2979ff">${c.tel || ''}</span></td>
+                            <td style="font-size:0.85rem">${c.mail || ''}</td>
+                            <td style="text-align:center">${c.nds || 0}</td>
+                            <td style="font-style:italic; font-size:0.85rem; color:#888">${c.note || ''}</td>
+                            <td style="text-align:center">
+                                <button onclick="event.stopPropagation(); app.editClient(${c.id})" style="background:#2979ff; border:none; color:white; padding:4px 8px; border-radius:4px; margin-right:5px; cursor:pointer;">Edit</button>
+                                <button onclick="event.stopPropagation(); app.delClient(${c.id})" style="background:#f44336; border:none; color:white; padding:4px 8px; border-radius:4px; cursor:pointer;">Suppr</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                tbody.innerHTML = html;
+            },
+
+            saveClientForm(e) {
+                e.preventDefault();
+                const id = document.getElementById('c_id').value;
+                const nom = document.getElementById('c_nom').value.trim();
+                if (!nom) return;
+
+                const clientData = {
+                    nom: nom,
+                    adresse: document.getElementById('c_adresse').value.trim(),
+                    cpd: document.getElementById('c_cpd').value.trim(),
+                    cp: document.getElementById('c_cp').value.trim(),
+                    ville: document.getElementById('c_ville').value.trim(),
+                    tel: document.getElementById('c_tel').value.trim(),
+                    mail: document.getElementById('c_mail').value.trim(),
+                    nds: parseInt(document.getElementById('c_nds').value) || 0,
+                    note: document.getElementById('c_note').value.trim()
+                };
+
+                if (id) {
+                    const idx = this.clients.findIndex(c => c.id == id);
+                    if (idx > -1) this.clients[idx] = this.cleanClientData({ ...this.clients[idx], ...clientData });
+                } else {
+                    this.clients.push(this.cleanClientData({ ...clientData, id: Date.now() }));
+                }
+
+                this.save();
+                this.renderClients();
+                this.clearForm();
+                alert("Client enregistré !");
+            },
+
+            editClient(id) {
+                const c = this.clients.find(x => x.id == id);
+                if (!c) return;
+                document.getElementById('c_id').value = c.id;
+                document.getElementById('c_nom').value = c.nom;
+                document.getElementById('c_adresse').value = c.adresse || '';
+                document.getElementById('c_cpd').value = c.cpd || '';
+                document.getElementById('c_cp').value = c.cp || '';
+                document.getElementById('c_ville').value = c.ville || '';
+                document.getElementById('c_tel').value = c.tel || '';
+                document.getElementById('c_mail').value = c.mail || '';
+                document.getElementById('c_nds').value = c.nds || 0;
+                document.getElementById('c_note').value = c.note || '';
+                this.selectedId = c.id; // Highlight on edit
+                this.renderClients();
+                document.getElementById('clientForm').scrollIntoView({ behavior: 'smooth' });
+            },
+
+            delClient(id) {
+                if (!confirm("Supprimer ce client ?")) return;
+                this.clients = this.clients.filter(c => c.id != id);
+                if (this.selectedId == id) this.selectedId = null;
+                this.save();
+                this.renderClients();
+            },
+
+            clearDB() {
+                if (!confirm("Voulez-vous vraiment VIDER toute la base de données ?")) return;
+                this.clients = [];
+                this.save();
+                this.renderClients();
+            },
+
+            clearForm() {
+                document.getElementById('clientForm').reset();
+                document.getElementById('c_id').value = '';
+            },
+
+            filterClients(val) {
+                this.renderClients();
+            },
+
+            filterBySearch() {
+                this.renderClients();
+            },
+
+            filterDept(val) {
+                this.deptFilter = val;
+                this.renderClients();
+            },
+
+            updateDeptOptions() {
+                const select = document.getElementById('deptSelect');
+                if (!select) return;
+                const depts = [...new Set(this.clients.map(c => (c.cp || '').substring(0, 2)).filter(d => d.length === 2))].sort();
+
+                // Keep "all" and add unique depts
+                const currentVal = select.value;
+                select.innerHTML = '<option value="all">Tous les dép.</option>';
+                depts.forEach(d => {
+                    const opt = document.createElement('option');
+                    opt.value = d;
+                    opt.textContent = `Dép. ${d}`;
+                    if (d === currentVal) opt.selected = true;
+                    select.appendChild(opt);
+                });
+            },
+
+            toggleSort(key) {
+                if (this.clientSort.key === key) {
+                    this.clientSort.dir *= -1;
+                } else {
+                    this.clientSort.key = key;
+                    this.clientSort.dir = 1;
+                }
+                this.renderClients();
+                if (document.getElementById('view-potential').classList.contains('active')) this.renderPotential();
+                if (document.getElementById('view-problematic').classList.contains('active')) this.renderProblematic();
+            },
+
+            renderPotential() {
+                const tbody = document.getElementById('potentialTableBody');
+                if (!tbody) return;
+                tbody.innerHTML = '';
+                const potentiels = this.clients.filter(c => c.isPotential);
+
+                let html = '';
+                potentiels.forEach(c => {
+                    const isSel = this.selectedId === c.id;
+                    const selClass = isSel ? 'selected-row' : '';
+                    const col = c.isPotential ? '#4caf50' : (c.isProblematic ? '#ff9800' : '');
+                    const nameStyle = col ? `style="background-color:${col}; color:#fff; border-radius:4px; padding:4px 8px;"` : '';
+                    html += `
+                        <tr class="${selClass}" onclick="app.selectClient(${c.id})">
+                            <td style="text-align:center; cursor:pointer; font-size:1.2rem" onclick="event.stopPropagation(); app.togglePotential(${c.id})">⭐</td>
+                            <td><div ${nameStyle}><strong>${c.nom}</strong></div></td>
+                            <td style="font-size:0.85rem; color:#aaa">${c.adresse || ''}</td>
+                            <td style="font-size:0.85rem; color:#888">${c.cpd || ''}</td>
+                            <td>${c.cp || ''}</td>
+                            <td>${c.ville || ''}</td>
+                            <td style="color:#2979ff">${c.tel || ''}</td>
+                            <td style="display:flex; gap:5px;">
+                                <button onclick="event.stopPropagation(); app.togglePotential(${c.id})" class="btn-minimal" style="color:var(--accent-blue); border-color:var(--accent-blue)">✅ Rétablir BDD</button>
+                                <button onclick="event.stopPropagation(); app.editClient(${c.id}); app.nav('clients')" class="btn-minimal">Modifier</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                tbody.innerHTML = html;
+            },
+
+            togglePotential(id) {
+                const c = this.clients.find(x => x.id == id);
+                if (c) {
+                    c.isPotential = !c.isPotential;
+                    if (c.isPotential) c.isProblematic = false; // mutually exclusive
+                    this.save();
+                    this.renderClients();
+                    this.renderPotential();
+                    this.renderProblematic();
+                }
+            },
+
+            renderProblematic() {
+                const tbody = document.getElementById('problematicTableBody');
+                if (!tbody) return;
+                tbody.innerHTML = '';
+                const prob = this.clients.filter(c => c.isProblematic);
+
+                let html = '';
+                prob.forEach(c => {
+                    const isSel = this.selectedId === c.id;
+                    const selClass = isSel ? 'selected-row' : '';
+                    const col = '#ff9800';
+                    const nameStyle = `style="background-color:${col}; color:#fff; border-radius:4px; padding:4px 8px;"`;
+                    html += `
+                        <tr class="${selClass}" onclick="app.selectClient(${c.id})">
+                            <td style="text-align:center; cursor:pointer; font-size:1.2rem" onclick="event.stopPropagation(); app.toggleProblematic(${c.id})">⚠️</td>
+                            <td><div ${nameStyle}><strong>${c.nom}</strong></div></td>
+                            <td style="font-size:0.85rem; color:#aaa">${c.adresse || ''}</td>
+                            <td style="font-size:0.85rem; color:#888">${c.cpd || ''}</td>
+                            <td>${c.cp || ''}</td>
+                            <td>${c.ville || ''}</td>
+                            <td style="color:#2979ff">${c.tel || ''}</td>
+                            <td style="display:flex; gap:5px;">
+                                <button onclick="event.stopPropagation(); app.toggleProblematic(${c.id})" class="btn-minimal" style="color:var(--accent-blue); border-color:var(--accent-blue)">✅ Rétablir BDD</button>
+                                <button onclick="event.stopPropagation(); app.editClient(${c.id}); app.nav('clients')" class="btn-minimal">Modifier</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                tbody.innerHTML = html;
+            },
+
+            toggleProblematic(id) {
+                const c = this.clients.find(x => x.id == id);
+                if (c) {
+                    c.isProblematic = !c.isProblematic;
+                    if (c.isProblematic) c.isPotential = false; // mutually exclusive
+                    this.save();
+                    this.renderClients();
+                    this.renderPotential();
+                    this.renderProblematic();
+                }
+            },
+
+            selectClient(id) {
+                this.selectedId = (this.selectedId === id) ? null : id;
+                this.renderClients();
+                this.renderPotential();
+                this.renderProblematic();
+            },
+
+            copyPlanningNoteToManual(uid) {
+                const slot = this.data[uid];
+                if (!slot || !slot.note) return alert("Aucune note à copier.");
+
+                const client = slot.name || "Client Inconnu";
+                const noteText = slot.note;
+
+                // uid is YYYY-MM-DD-type
+                const parts = uid.split('-');
+                const dateStr = parts.length >= 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : "";
+
+                this.manualNotes.push({
+                    id: Date.now(),
+                    date: new Date().toISOString(),
+                    clientName: client,
+                    note: `[Planning ${dateStr}] ${noteText}`,
+                    isRead: false
+                });
+
+                this.save();
+                this.renderNotes();
+                alert("Note copiée dans l'historique !");
+
+                // Optional: visual feedback on button could be added here if we had the element
+            },
+
+            handleGeoForm(el, type) {
+                const val = el.value.trim();
+                if (type === 'cp' && val.length >= 5) {
+                    fetch(`https://geo.api.gouv.fr/communes?codePostal=${val}&fields=nom&format=json`)
+                        .then(r => r.json()).then(d => { if (d.length) document.getElementById('c_ville').value = d[0].nom; });
+                } else if (type === 'city' && val.length > 3) {
+                    fetch(`https://geo.api.gouv.fr/communes?nom=${val}&fields=codesPostaux&format=json`)
+                        .then(r => r.json()).then(d => { if (d.length && d[0].codesPostaux) document.getElementById('c_cp').value = d[0].codesPostaux[0]; });
+                }
+            },
+
+            /* AUTOCOMPLETE IN PLANNING */
+            handleAuto(el, type) {
+                const val = el.value.toLowerCase();
+                const list = el.nextElementSibling;
+                if (val.length < 1) { list.style.display = 'none'; return; }
+
+                let matches = this.clients.filter(c => {
+                    return c.nom.toLowerCase().includes(val) || (c.tel && c.tel.includes(val));
+                });
+
+                // Sort: names starting with 'val' first, then alphabetical
+                matches.sort((a, b) => {
+                    const aStart = a.nom.toLowerCase().startsWith(val);
+                    const bStart = b.nom.toLowerCase().startsWith(val);
+                    if (aStart && !bStart) return -1;
+                    if (!aStart && bStart) return 1;
+                    return a.nom.localeCompare(b.nom);
+                });
+
+                if (matches.length) {
+                    list.innerHTML = matches.slice(0, 5).map(c => `
+                        <div class="autocomplete-item" onclick="app.fillSlot('${el.closest('.slot').dataset.uid}', ${c.id})">
+                            <b>${c.nom}</b><br>
+                            <small color="#aaa">${c.tel || ''}</small>
+                        </div>`).join('');
+                    list.style.display = 'block';
+                } else {
+                    list.style.display = 'none';
+                }
+            },
+
+            fillSlot(uid, id) {
+                const c = this.clients.find(x => x.id == id);
+                if (!c) return;
+                if (!this.data[uid]) this.data[uid] = {};
+                this.data[uid].name = c.nom;
+                this.data[uid].cp = c.cp;
+                this.data[uid].city = c.ville;
+                this.data[uid].address = c.adresse;
+                this.data[uid].phone = c.tel;
+                this.data[uid].suppl = c.cpd || '';
+                this.data[uid].note = c.note || '';
+                this.save();
+                this.renderGrid();
+            },
+
+            importExcel(input) {
+                const file = input.files[0];
+                if (!file) return;
+
+                if (typeof XLSX === 'undefined') {
+                    alert("Erreur: La bibliothèque de lecture Excel n'est pas chargée. Vérifiez votre connexion internet.");
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = XLSX.read(data, { type: 'array' });
+                        const sheetName = workbook.SheetNames[0];
+                        const sheet = workbook.Sheets[sheetName];
+
+                        // Use header:1 to get raw rows and find the header row
+                        const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+                        if (rows.length === 0) return alert("Le fichier est vide.");
+
+                        // Find header row (the first row containing "nom" or "client")
+                        let headerIdx = -1;
+                        for (let i = 0; i < Math.min(rows.length, 20); i++) {
+                            const rowStr = rows[i].join('|').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+                            if (rowStr.includes('client') || rowStr.includes('nom')) {
+                                headerIdx = i;
+                                break;
+                            }
+                        }
+
+                        // If not found, assume row 0
+                        if (headerIdx === -1) headerIdx = 0;
+
+                        // Re-parse with the correct header row
+                        const json = XLSX.utils.sheet_to_json(sheet, { range: headerIdx, defval: "" });
+
+                        let added = 0;
+                        let updated = 0;
+                        let failedRows = 0;
+
+                        json.forEach(row => {
+                            const keys = Object.keys(row).reduce((acc, k) => {
+                                const normalized = k.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().replace(/\s/g, '');
+                                acc[normalized] = k;
+                                return acc;
+                            }, {});
+
+                            const getVal = (aliases) => {
+                                for (let a of aliases) {
+                                    const normA = a.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().replace(/\s/g, '');
+                                    if (keys[normA]) return String(row[keys[normA]]).trim();
+                                }
+                                return "";
+                            };
+
+                            const nom = getVal(['nom', 'client', 'name', 'nomprenom', 'nom&prénom', 'clients', 'patient']);
+                            if (!nom) {
+                                failedRows++;
+                                return;
+                            }
+
+                            const clientData = {
+                                nom: nom,
+                                adresse: getVal(['adresse', 'address', 'rue', 'lieu']),
+                                cpd: getVal(['cpd', 'complement', 'batiment', 'etage', 'desc']),
+                                cp: getVal(['cp', 'codepostal', 'zip', 'zipcode', 'code']),
+                                ville: getVal(['ville', 'city', 'town', 'commune', 'localite']),
+                                tel: getVal(['tél', 'tel', 'téléphone', 'phone', 'mobile', 'portable', 'contact', 'telephone1']),
+                                mail: getVal(['mail', 'email', 'e-mail', 'courriel']),
+                                nds: parseInt(getVal(['séances', 'seances', 'nb', 'nombre', 'count', 'quantite'])) || 0,
+                                note: getVal(['note', 'observation', 'obs', 'bao', 'commentaire', 'details', 'cpltadr', 'observations'])
+                            };
+
+                            const existing = this.clients.find(c => c.nom.toLowerCase().trim() === nom.toLowerCase().trim());
+                            const cleanedData = this.cleanClientData(clientData);
+                            if (existing) {
+                                Object.assign(existing, cleanedData, { id: existing.id });
+                                updated++;
+                            } else {
+                                this.clients.push({ ...cleanedData, id: Date.now() + Math.random() });
+                                added++;
+                            }
+                        });
+
+                        this.save();
+                        this.renderClients();
+
+                        if (added === 0 && updated === 0) {
+                            const detectedHeaders = Object.keys(json[0] || {}).join(', ');
+                            alert(`Aucun client n'a pu être importé.\n\nColonnes détectées : [${detectedHeaders}]\n\nConseil : Assurez-vous d'avoir une colonne nommée 'Nom' ou 'Client'.`);
+                        } else {
+                            alert(`Importation réussie !\n\n- Ajoutés : ${added}\n- Mis à jour : ${updated}\n- Lignes ignorées : ${failedRows}`);
+                        }
+                    } catch (err) {
+                        console.error(err);
+                        alert("Erreur lors de la lecture du fichier : " + err.message);
+                    }
+                    input.value = "";
+                };
+                reader.onerror = () => alert("Erreur de lecture du fichier.");
+                reader.readAsArrayBuffer(file);
+            },
+
+            exportExcel() {
+                if (!this.clients.length) return alert("La base de données est vide.");
+                const data = this.clients.map(c => ({
+                    "Nom & Prénom": c.nom,
+                    "Adresse": c.adresse,
+                    "CPD": c.cpd || "",
+                    "CP": c.cp,
+                    "Ville": c.ville,
+                    "Téléphone": c.tel,
+                    "Mail": c.mail,
+                    "Séances": c.nds,
+                    "Note / BAO": c.note
+                }));
+                const ws = XLSX.utils.json_to_sheet(data);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "BDD2026AH");
+                XLSX.writeFile(wb, "BDD2026AH_Export.xlsx");
+            },
+
+            importInitialData() {
+                const initial = [
+                    { nom: "ZAID Adil", adresse: "36 Rue Sainte Marthe", cp: "75010", ville: "Paris 10", tel: "06 61 35 65 18", nds: 3, note: "S3", id: 1 },
+                    { nom: "KABOUCHI Saber", adresse: "22 Rue des alliages", cp: "75018", ville: "Paris 18", tel: "06 12 76 48 29", note: "Yasmine niyada | FIN DE SC", id: 2 },
+                    { nom: "MOKHTARI Siam", adresse: "21 Rue Renard Dimoy", cp: "75018", ville: "Paris 18", tel: "01 56 21 85 13", note: "Billon de marseille | SUIVI", id: 3 },
+                    { nom: "SARR Bego", adresse: "35 Rue Jeanne d'Arc B Bat C", cp: "75013", ville: "Paris 13", tel: "01 87 87 35 89", note: "SUIVI", id: 4 },
+                    { nom: "BENDAOUD Soumia", adresse: "20 Rue de la Procession", cp: "75015", ville: "Paris 15", tel: "06 62 13 26 33", note: "S1", id: 5 },
+                    { nom: "GASSAMA Mahama", adresse: "3 rue des Jonquilles", cp: "75014", ville: "Paris 14", tel: "07 67 11 17 07", id: 6 },
+                    { nom: "CHERIET Mohamed", adresse: "132 Rue des Poissonniers", cp: "75018", ville: "Paris 18", note: "Cheria Naval | S3", id: 7 },
+                    { nom: "NDIAYE AMEDE et Anais", adresse: "3 rue henri Ribière", cp: "75019", ville: "Paris 19", tel: "06 52 12 01 85", mail: "AMEDENDIAYE@Free.fr", note: "Maman Aicha Champigny Sur M | S2", id: 8 },
+                    { nom: "BENMENSOUR Djamil", adresse: "1 Rue Maryse Hilsz", cp: "75020", ville: "Paris 20", note: "naval Cheria | S1", id: 9 },
+                    { nom: "BEN REJEB Jaoued", adresse: "41 rue Baron Leroy", cp: "75012", ville: "Paris 12", tel: "06 58 33 26 74", note: "Hajaresse caluna | S1", id: 10 },
+                    { nom: "DIAME Alassane", adresse: "11 rue petit", cp: "75019", ville: "Paris 19", tel: "06 34 81 34 45", note: "S1", id: 11 },
+                    { nom: "AL HABIB ANAIS", adresse: "78 Avenue Martin", cp: "75016", ville: "Paris 16", tel: "07 67 31 24 80", note: "S1", id: 12 },
+                    { nom: "KONE Ami", adresse: "5 Villa St Forgeux", cp: "75020", ville: "Paris 20", tel: "07 69 37 55 01", note: "SACKO | S1", id: 13 },
+                    { nom: "EL KOUAS RIZLAINE", adresse: "46 Rue Claude Terrasse", cp: "75016", ville: "Paris 16", tel: "06 21 37 63 12", id: 14 },
+                    { nom: "Labbai Lamia", adresse: "35 Rue Guersant", cp: "75017", ville: "PARIS 17", tel: "06 25 58 42 50", mail: "lamialabbai@gmail.com", note: "SUIVI | vérification blocage via privé", id: 15 },
+                    { nom: "Abdul Kader", adresse: "5 square du berry", cp: "77100", ville: "Meaux", tel: "06 17 56 39 80", note: "SUIVI 1", id: 16 },
+                    { nom: "ANOUAR Elodie", adresse: "1 Rue de Copenhague", cp: "77144", ville: "Montevrain", tel: "06 50 30 05 72", note: "S2", id: 17 },
+                    { nom: "BEN CHEIKH Maroua", adresse: "8 Rue du Docteur Colomette", cp: "77500", ville: "Chelles", tel: "06 21 63 09 56", note: "MOULINE | S1", id: 18 },
+                    { nom: "BOUMAIZA Khalide", adresse: "Adresse Transmettre", cp: "77400", ville: "Thorigny-sur-Marne", tel: "06 21 75 55 34", note: "S3", id: 19 },
+                    { nom: "DIAKITE Bakary", adresse: "Mairie de Meaux", cp: "77100", ville: "Meaux", tel: "07 51 50 45 53", note: "S1", id: 20 },
+                    { nom: "Famille Yahiaoui", adresse: "33 rue des fours à chaux", cp: "77700", ville: "Coupvray", tel: "07 51 50 45 53", note: "SUIVI 1", id: 21 },
+                    { nom: "FERNANE NAIMA", adresse: "25 RUE LOUIS BRAILLE", cp: "77100", ville: "Meaux", tel: "06 24 76 15 00", mail: "naimafernane@yahoo.fr", note: "rabia | S1 | folle", id: 22 },
+                    { nom: "Jelloul Rehia", cp: "77100", ville: "Meaux", tel: "06 58 68 82 88", note: "SUIVI 1", id: 23 },
+                    { nom: "KHALL", adresse: "1 Square de la Beauce", cp: "77100", ville: "Meaux", tel: "06 21 09 47 25", note: "SUIVI 1", id: 24 },
+                    { nom: "LEBZA Denis", adresse: "parc Paul Bert bat long", cp: "77100", ville: "Meaux", tel: "07 78 56 19 52", note: "SUIVI 1", id: 25 },
+                    { nom: "ZEHAR (Famille)", adresse: "35 Allée Alexis Carrel", cp: "77100", ville: "Meaux", tel: "06 15 03 52 05", note: "SUIVI 3", id: 26 },
+                    { nom: "NEGHLI NORA", adresse: "35 Rue Louis Braille", cp: "77100", ville: "Meaux", tel: "06 43 30 10 27", note: "S1", id: 27 },
+                    { nom: "ZEHAR Naïma", adresse: "7 Rue Belle Berthe", cp: "77100", ville: "Meaux", tel: "06 03 66 74 34", note: "SUIVI", id: 28 },
+                    { nom: "Linda de Montevrain", adresse: "25 Allée d'Erevan", cp: "77144", ville: "Montevrain", tel: "06 51 98 08 83", id: 29 },
+                    { nom: "Famille Zabboukh (Sosso) et Amic Sd", adresse: "28 Allée de l'Abbé Pierre", cp: "91310", ville: "Longpont-sur-Orge", tel: "06 24 32 33 41", mail: "aabboukh.amira@gmail.com", note: "BAO CHARIS NAVEL | SUIVI 1", id: 30 },
+                    { nom: "NDIAYE Ami Imane", adresse: "36 Rue Rosa Park", cp: "91170", ville: "Viry-Châtillon", tel: "06 83 33 43 11", mail: "trabalzi.siham@hotmail.fr", note: "Trabalzi Siham | S1", id: 31 },
+                    { nom: "MIAKATE", adresse: "15 Rue Chantraine bat 15", cp: "91340", ville: "Les Ulis", tel: "06 51 30 04 22", id: 32 },
+                    { nom: "MMAGA COUPLE", cp: "91340", ville: "Les Ulis", id: 33 },
+                    { nom: "FAMILLE DIARRA MAYA", adresse: "23 Rue de Gironville", cp: "91290", ville: "Arpajon", tel: "07 62 52 35 36", id: 34 }
+                ];
+                this.clients = initial.map(c => this.cleanClientData(c));
+                this.save();
+                this.renderClients();
+            },
+
+            toggleSidebar() {
+                document.querySelector('aside').classList.toggle('open');
+            },
+
+
+
+            /* --- HOME LOGIC --- */
+            renderHome() {
+                let totalPV = 0, totalR = 0;
+                Object.values(this.data).forEach(slot => {
+                    if (slot.pv) totalPV += this.getNum(slot.pv);
+                    if (slot.r) totalR += this.getNum(slot.r);
+                });
+                document.getElementById('dashTotalPV').textContent = totalPV.toFixed(2) + '€';
+                document.getElementById('dashTotalR').textContent = totalR.toFixed(2) + '€';
+                const diff = totalR - totalPV;
+                const trendEl = document.getElementById('dashTrend');
+                trendEl.textContent = (diff >= 0 ? '+' : '') + diff.toFixed(2) + '€';
+                trendEl.style.color = diff >= 0 ? '#4caf50' : '#f44336';
+
+                const countEl = document.getElementById('dashClientCount');
+                if (countEl) countEl.textContent = this.clients.filter(c => !c.isPotential).length;
+
+                // Notifications for unread notes
+                const notifContainer = document.getElementById('notifContainer');
+                const notifTitle = document.getElementById('notifTitle');
+                if (notifContainer) {
+                    notifContainer.innerHTML = '';
+                    const unread = this.manualNotes.filter(n => !n.isRead);
+                    if (unread.length > 0) {
+                        notifTitle.style.display = 'block';
+                        unread.forEach(n => {
+                            notifContainer.innerHTML += `
+                                <div class="dash-card" style="border-left:3px solid var(--accent-blue);">
+                                    <div style="font-size:0.9rem; line-height:1.4;">
+                                        <div style="color:#fff; font-weight:600; margin-bottom:5px;">${n.note}</div>
+                                        <div style="font-size:0.75rem; color:#888;">
+                                            <strong>${n.clientName}</strong> • ${new Date(n.date).toLocaleDateString('fr-FR')}
+                                        </div>
+                                    </div>
+                                    <div style="text-align:right; margin-top:10px;">
+                                        <button onclick="app.markNoteAsRead(${n.id})" style="background:#2c2c2c; border:1px solid #444; color:#fff; padding:6px 12px; border-radius:4px; font-size:0.8rem; cursor:pointer;">Lue ✓</button>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                    } else {
+                        notifTitle.style.display = 'none';
+                    }
+                }
+            },
+
+
+
+            /* --- NOTES LOGIC --- */
+            renderNotes(filter = '') {
+                const tbody = document.getElementById('notesTableBody');
+                if (!tbody) return;
+                tbody.innerHTML = '';
+
+                const allNotes = [];
+                // Extract from Manual Notes (Includes notes copied from planning via the 📝 button)
+                this.manualNotes.forEach(mn => {
+                    allNotes.push({
+                        dateObj: new Date(mn.date),
+                        dateDisplay: new Date(mn.date).toLocaleDateString('fr-FR'),
+                        client: mn.clientName,
+                        note: mn.note,
+                        isManual: true,
+                        isRead: mn.isRead,
+                        id: mn.id
+                    });
+                });
+
+                // Sort by Date DESC (Most recent first)
+                allNotes.sort((a, b) => b.dateObj - a.dateObj);
+
+                const lower = filter.toLowerCase();
+                const filtered = allNotes.filter(n =>
+                    n.client.toLowerCase().includes(lower) ||
+                    n.note.toLowerCase().includes(lower) ||
+                    n.dateDisplay.includes(lower)
+                );
+
+                if (filtered.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; padding:30px; color:var(--text-secondary)">Aucune note trouvée.</td></tr>`;
+                    return;
+                }
+
+                filtered.forEach(n => {
+                    const delBtn = n.isManual ? `<button onclick="app.delManualNote(${n.id})" style="background:transparent; border:none; cursor:pointer; color:#f44336; font-size:0.8rem; margin-left:5px" title="Supprimer">🗑️</button>` : '';
+                    const editBtn = n.isManual ? `<button onclick="app.editManualNote(${n.id})" style="background:transparent; border:none; cursor:pointer; color:var(--accent-blue); font-size:0.8rem; margin-left:5px" title="Modifier">✏️</button>` : '';
+                    const readStatus = n.isManual ? (n.isRead ? ' <small style="color:#4caf50">(Lue)</small>' : ' <small style="color:#ff9800">(Non lue)</small>') : '';
+
+                    tbody.innerHTML += `
+                        <tr>
+                            <td><span style="color:#2979ff; font-family:monospace; font-weight:500">${n.dateDisplay}</span></td>
+                            <td><strong>${n.client}</strong> ${editBtn} ${delBtn}</td>
+                            <td style="color:#e0e0e0;">${n.note}${readStatus}</td>
+                        </tr>
+                    `;
+                });
+            },
+
+            saveManualNote(e) {
+                e.preventDefault();
+                const id = document.getElementById('manualNoteId').value;
+                const name = document.getElementById('note_client_name').value.trim();
+                const note = document.getElementById('note_text').value.trim();
+                if (!name || !note) return;
+
+                if (id) {
+                    const mn = this.manualNotes.find(x => x.id == id);
+                    if (mn) {
+                        mn.clientName = name;
+                        mn.note = note;
+                        mn.isRead = false; // Reset read status on edit? Or keep? User said "indiquand le message et une fois lue le faire disparaitre"
+                    }
+                } else {
+                    this.manualNotes.push({
+                        id: Date.now(),
+                        date: new Date().toISOString(),
+                        clientName: name,
+                        note: note,
+                        isRead: false
+                    });
+                }
+
+                this.save();
+                this.renderNotes();
+                document.getElementById('manualNoteId').value = '';
+                document.getElementById('note_client_name').value = '';
+                document.getElementById('note_text').value = '';
+                alert(id ? "Note modifiée !" : "Note enregistrée !");
+            },
+
+            editManualNote(id) {
+                const mn = this.manualNotes.find(x => x.id == id);
+                if (mn) {
+                    document.getElementById('manualNoteId').value = mn.id;
+                    document.getElementById('note_client_name').value = mn.clientName;
+                    document.getElementById('note_text').value = mn.note;
+                    document.querySelector('#view-notes .form-control').scrollIntoView({ behavior: 'smooth' });
+                }
+            },
+
+            markNoteAsRead(id) {
+                const mn = this.manualNotes.find(x => x.id == id);
+                if (mn) {
+                    mn.isRead = true;
+                    this.save();
+                    this.renderHome();
+                }
+            },
+
+            delManualNote(id) {
+                if (!confirm("Supprimer cette note ?")) return;
+                this.manualNotes = this.manualNotes.filter(n => n.id !== id);
+                this.save();
+                this.renderNotes();
+            },
+
+            handleAutoNote(el) {
+                const val = el.value.toLowerCase();
+                const list = el.nextElementSibling;
+                if (val.length < 1) { list.style.display = 'none'; return; }
+
+                let matches = this.clients.filter(c => c.nom.toLowerCase().includes(val));
+
+                // Sort: same logic
+                matches.sort((a, b) => {
+                    const aStart = a.nom.toLowerCase().startsWith(val);
+                    const bStart = b.nom.toLowerCase().startsWith(val);
+                    if (aStart && !bStart) return -1;
+                    if (!aStart && bStart) return 1;
+                    return a.nom.localeCompare(b.nom);
+                });
+
+                if (matches.length) {
+                    list.innerHTML = matches.slice(0, 5).map(c => `
+                        <div class="autocomplete-item" onclick="document.getElementById('note_client_name').value='${c.nom}'; this.parentElement.style.display='none'">
+                            <b>${c.nom}</b>
+                        </div>`).join('');
+                    list.style.display = 'block';
+                } else {
+                    list.style.display = 'none';
+                }
+            },
+
+            /* --- UNDO / HISTORY LOGIC --- */
+            pushHistory() {
+                if (this.history.length > 5) this.history.shift(); // Keep last 5 states
+                this.history.push(JSON.stringify(this.data));
+            },
+            undo() {
+                if (this.history.length === 0) return;
+                const prev = this.history.pop();
+                this.data = JSON.parse(prev);
+                this.save();
+                this.renderGrid();
+                document.getElementById('globalUndoBtn').style.display = 'none';
+            },
+            showUndoToast(msg) {
+                // Instead of toast, show the header button
+                const btn = document.getElementById('globalUndoBtn');
+                btn.style.display = 'inline-block';
+                // Optional: Alert notification to confirm action?
+                // alert(msg); // Too intrusive
+                console.log(msg);
+                // Auto-hide after 8s if desired, or keep it?
+                // Keeping previous behavior:
+                setTimeout(() => { btn.style.display = 'none'; }, 8000);
+            },
+            clearDay(dateIso) {
+                if (!confirm('Effacer cette journée ?')) return;
+                this.pushHistory();
+                const types = ['matin', 'apm1', 'apm2', 'soir'];
+                types.forEach(t => {
+                    if (this.data[`${dateIso}-${t}`]) delete this.data[`${dateIso}-${t}`];
+                });
+                this.save();
+                this.renderGrid();
+                this.showUndoToast('Journée effacée');
+            },
+            clearWeek() {
+                if (!confirm('Effacer TOUTE la semaine ?')) return;
+                this.pushHistory();
+                const weeks = this.getWeeks(this.year, this.month);
+                if (!weeks[this.week]) return;
+                const start = weeks[this.week].start;
+                // indices 0,1,2,3,5 (Sat-Tue, Thu) - Skip Wed/Fri
+                [0, 1, 2, 3, 5].forEach(idx => {
+                    const d = new Date(start);
+                    d.setDate(start.getDate() + idx);
+                    const dateIso = `${d.getFullYear()}-${(d.getMonth() + 1).toString().padStart(2, '0')}-${d.getDate().toString().padStart(2, '0')}`;
+                    ['matin', 'apm1', 'apm2', 'soir'].forEach(t => {
+                        if (this.data[`${dateIso}-${t}`]) delete this.data[`${dateIso}-${t}`];
+                    });
+                });
+                this.save();
+                this.renderGrid();
+                this.showUndoToast('Semaine effacée');
+            },
+
+            /* --- PLANNING LOGIC (Merged) --- */
+            toggleEmpty() {
+                this.showEmpty = !this.showEmpty;
+                this.renderGrid();
+            },
+            isHidden(el) {
+                return !this.showEmpty && el.classList.contains('is-empty');
+            },
+            forceShow(el) {
+                if (this.isHidden(el)) {
+                    // Temporarily show this specific slot or just toggle all? 
+                    // Simplest: toggle all to show so user can edit, or better:
+                    // Just remove classes temporarily?
+                    el.classList.remove('is-empty');
+                    // Note: this is temporary until next render. 
+                    // But clicking an 'empty' slot in hide mode should probably open it.
+                }
+            },
+
+            initPlanning() {
+                // Ensure correct month selected
+                const mSel = document.getElementById('monthSelect');
+                if (mSel) mSel.value = this.month;
+                this.renderWeeks();
+            },
+            changeMonth(val) {
+                this.month = parseInt(val);
+                this.week = 0;
+                this.renderWeeks();
+            },
+            changeWeek(val) {
+                this.week = parseInt(val);
+                this.renderGrid();
+            },
+            getWeeks(y, m) {
+                const weeks = [];
+                const firstDay = new Date(y, m, 1);
+                // Adjust to start on previous week if necessary? Or just standard logic
+                // Planning file logic:
+                const lastDay = new Date(y, m + 1, 0);
+                let current = new Date(firstDay);
+                const day = current.getDay(); // 0=Sun, 1=Mon...
+                // Previous logic used specific subtract. Let's replicate strict logic from Planning file
+                const daysToSubtract = (day + 1) % 7; // Matches Planning file logic
+                current.setDate(current.getDate() - daysToSubtract);
+
+                let num = 1;
+                while (current <= lastDay) {
+                    const start = new Date(current);
+                    weeks.push({ start: start, label: `Semaine ${num}` });
+                    current.setDate(current.getDate() + 7);
+                    num++;
+                    if (current > lastDay && current.getMonth() !== m) break;
+                    if (weeks.length > 6) break;
+                }
+                return weeks;
+            },
+            renderWeeks() {
+                const weeks = this.getWeeks(this.year, this.month);
+                const wSel = document.getElementById('weekSelect');
+                if (!wSel) return;
+                wSel.innerHTML = '';
+                weeks.forEach((w, i) => {
+                    const opt = document.createElement('option');
+                    opt.value = i;
+
+                    // Add date range to label
+                    const end = new Date(w.start);
+                    end.setDate(end.getDate() + 6);
+                    const range = `${w.start.getDate()}/${w.start.getMonth() + 1} - ${end.getDate()}/${end.getMonth() + 1}`;
+
+                    opt.textContent = `${w.label} (${range})`;
+                    if (i === this.week) opt.selected = true;
+                    wSel.appendChild(opt);
+                });
+                this.renderGrid();
+            },
+            renderGrid() {
+                const grid = document.getElementById('scheduleGrid');
+                if (!grid) return;
+                grid.innerHTML = '';
+
+                const headers = [{ t: 'Jours', c: '' }, { t: 'Matin', c: 'header-matin' }, { t: 'Apm 1', c: 'header-apm' }, { t: 'Apm 2', c: 'header-apm' }, { t: 'Soir', c: 'header-soir' }, { t: 'Total', c: '' }];
+                headers.forEach(h => grid.innerHTML += `<div class="grid-header ${h.c}">${h.t}</div>`);
+
+                const weeks = this.getWeeks(this.year, this.month);
+                if (!weeks[this.week]) return;
+                const start = weeks[this.week].start;
+                this.updatePrintTitle(weeks[this.week]);
+
+                // Order: Sat, Sun, Mon, Tue, Thu (Wed/Fri skipped? as per previous conversation history - "removal of Wednesday and Friday from December's schedule")
+                // Wait, previous file had specific indices. 
+                // Planning file lines 680: const activeIndices = [0, 1, 2, 3, 5]; (Sat, Sun, Mon, Tue, Thu) 
+                // Wednesday=4, Friday=6 are skipped. I MUST respect this.
+                const activeIndices = [0, 1, 2, 3, 5];
+                const dayNames = ['Samedi', 'Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'];
+                const slotTypes = ['matin', 'apm1', 'apm2', 'soir'];
+                const timeLabels = ['08h-12h', '13h-15h', '15h-17h', '18h+'];
+                const monthNames = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+
+                // Toggle Class
+                if (!this.showEmpty) {
+                    grid.classList.add('hide-empty-mode');
+                    document.getElementById('toggleEmptyBtn').textContent = '🙈'; // Closed/Hidden state
+                    document.getElementById('toggleEmptyBtn').title = 'Afficher les vides';
+                    document.getElementById('toggleEmptyBtn').style.opacity = '0.7';
+                } else {
+                    grid.classList.remove('hide-empty-mode');
+                    document.getElementById('toggleEmptyBtn').textContent = '👁️'; // Open/Visible state
+                    document.getElementById('toggleEmptyBtn').title = 'Masquer les vides';
+                    document.getElementById('toggleEmptyBtn').style.opacity = '1';
+                }
+
+                let wPV = 0, wR = 0;
+
+                activeIndices.forEach(dayIndex => {
+                    const d = new Date(start);
+                    d.setDate(start.getDate() + dayIndex);
+
+                    const dateIso = `${d.getFullYear()}-${(d.getMonth() + 1).toString().padStart(2, '0')}-${d.getDate().toString().padStart(2, '0')}`;
+
+                    grid.innerHTML += `
+                    <div class="day-header">
+                        <span style="font-size:0.65rem;color:#a0a0a0;text-transform:uppercase;margin-bottom:2px">
+                            ${monthNames[d.getMonth()]} ${d.getFullYear()}
+                        </span>
+                        <div style="display:flex; justify-content:space-between; width:100%; align-items:center">
+                            <span style="font-size:0.8rem;color:#fff;margin-bottom:2px">
+                                ${dayNames[dayIndex].substring(0, 3)}
+                            </span>
+                            <button onclick="app.clearDay('${dateIso}')" title="Effacer la journée" style="background:transparent; border:none; cursor:pointer; font-size:1rem; opacity:0.5; color:#f44336;">🗑️</button>
+                        </div>
+                        <span style="font-size:1.6rem;color:#2979ff;line-height:1">
+                            ${d.getDate()}
+                        </span>
+                    </div>`;
+
+                    let dPV = 0, dR = 0;
+
+                    slotTypes.forEach((type, idx) => {
+                        const dateIso = `${d.getFullYear()}-${(d.getMonth() + 1).toString().padStart(2, '0')}-${d.getDate().toString().padStart(2, '0')}`;
+                        const uid = `${dateIso}-${type}`;
+                        const defaults = { name: '', arrival: '', pv: '', r: '', cp: '', city: '', address: '', phone: '', suppl: '', note: '' };
+                        const slotData = { ...defaults, ...(this.data[uid] || {}) };
+                        const isEmpty = !slotData.name && !slotData.note && !slotData.pv && !slotData.r && !slotData.suppl;
+
+                        dPV += this.getNum(slotData.pv);
+                        dR += this.getNum(slotData.r);
+
+                        // Detect status for color sync
+                        let slotColor = '';
+                        const clientObj = this.clients.find(c => c.nom.toLowerCase() === slotData.name.toLowerCase());
+                        if (clientObj) {
+                            if (clientObj.isPotential) slotColor = '#4caf50';
+                            else if (clientObj.isProblematic) slotColor = '#ff9800';
+                        }
+                        const nameStyle = slotColor ? `style="background-color:${slotColor}; color:#fff; border-bottom: none"` : '';
+
+                        grid.innerHTML += `
+                        <div class="slot type-${type} ${isEmpty ? 'is-empty' : ''}" data-uid="${uid}" onclick="if(app.isHidden(this)) app.forceShow(this)">
+                            <div class="slot-label"><span>${timeLabels[idx]}</span></div>
+                            <div style="position:relative;">
+                                <input class="client-name" ${nameStyle} placeholder="Nom" value="${slotData.name}" 
+                                    oninput="app.handleAuto(this)" onblur="app.set(this, 'name')">
+                                <div class="autocomplete-list"></div>
+                            </div>
+                            <div class="row-flex">
+                                <input type="time" class="time-input" style="width:85px; text-align:center; font-weight:bold; font-size:1.1em; background:#2c2c2c; border:1px solid #444;" value="${slotData.arrival}" onblur="app.set(this, 'arrival')">
+                                <div class="price-group">
+                                    <input type="number" class="pv-input" placeholder="PV" list="priceOptions" value="${slotData.pv}" onblur="app.set(this, 'pv')">
+                                    <input type="number" class="r-input" placeholder="R" list="priceOptions" value="${slotData.r}" onblur="app.set(this, 'r')">
+                                </div>
+                            </div>
+                            <div class="row-flex">
+                                <input class="cp-input" style="width:60px;text-align:center" placeholder="CP" value="${slotData.cp}" oninput="app.handleGeo(this, 'cp')" onblur="app.set(this, 'cp')">
+                                <input class="city-input" style="flex:1" placeholder="Ville" value="${slotData.city}" oninput="app.handleGeo(this, 'city')" onblur="app.set(this, 'city')">
+                            </div>
+                            <input placeholder="Adresse" value="${slotData.address}" onblur="app.set(this, 'address')">
+                            <input type="tel" placeholder="Tél" value="${slotData.phone}" onblur="app.set(this, 'phone')">
+                            <input class="suppl-input" placeholder="Cplt Adr" value="${slotData.suppl}" onblur="app.set(this, 'suppl')" style="color:#aaa; font-size:0.9em; font-style:italic">
+                            <div style="display:flex; gap:5px; align-items:center;">
+                                <input class="note-input" style="flex:1" placeholder="Note" value="${slotData.note}" onblur="app.set(this, 'note')">
+                                <button onclick="app.copyPlanningNoteToManual('${uid}')" title="Copier vers Notes Dashboard" style="background:#444; border:none; color:#fff; cursor:pointer; padding:2px 5px; border-radius:4px; font-size:0.9rem;">📝</button>
+                            </div>
+                        </div>`;
+                    });
+
+                    wPV += dPV; wR += dR;
+                    grid.innerHTML += `
+                    <div class="total-cell">
+                         <div style="display:flex;flex-direction:column;align-items:center">
+                            <span style="font-size:0.65rem;color:#777">PV</span>
+                            <span class="wt-pv" style="font-weight:bold">${parseFloat(dPV.toFixed(2))}€</span>
+                         </div>
+                         <div style="display:flex;flex-direction:column;align-items:center">
+                            <span style="font-size:0.65rem;color:#777">R</span>
+                            <span class="wt-r" style="font-weight:bold">${parseFloat(dR.toFixed(2))}€</span>
+                         </div>
+                    </div>`;
+                });
+
+                document.getElementById('headerTotalPV').textContent = parseFloat(wPV.toFixed(2)) + '€';
+                const rEl = document.getElementById('headerTotalR');
+                rEl.textContent = parseFloat(wR.toFixed(2)) + '€';
+                rEl.style.color = (wR > wPV) ? '#ffd600' : (wR < wPV && wR > 0) ? '#ff5252' : '';
+            },
+
+            updatePrintTitle(w) {
+                if (!w) return;
+                const m = document.getElementById('monthSelect');
+                const t = m.options[m.selectedIndex] ? m.options[m.selectedIndex].text : '';
+                const header = document.getElementById('printHeader');
+                if (header) header.textContent = `${t} - ${w.label}`;
+
+                // Also update a visible label if you want
+                const weekDisplay = document.getElementById('currentWeekDisplay');
+                if (weekDisplay) weekDisplay.textContent = w.label;
+            },
+
+            getNum(v) {
+                if (!v) return 0;
+                if (typeof v === 'string') v = v.replace(',', '.');
+                return parseFloat(v) || 0;
+            },
+
+            set(el, field) {
+                const uid = el.closest('.slot').dataset.uid;
+                if (!this.data[uid]) this.data[uid] = {};
+
+                let val = el.value;
+                if (field === 'pv' || field === 'r') val = val.replace(',', '.');
+
+                this.data[uid][field] = val;
+
+                // Auto-clear other fields if Name is erased
+                if (field === 'name' && val.trim() === '') {
+                    // Fields to clear
+                    ['cp', 'city', 'address', 'phone', 'suppl', 'note', 'pv', 'r'].forEach(k => {
+                        this.data[uid][k] = '';
+                    });
+                    this.save();
+                    this.renderGrid(); // Re-render to show empty fields
+                    return;
+                }
+
+                this.save();
+
+                // Auto-creation removed to keep BDD clean.
+                // if (field === 'name' && val.length > 2) { ... }
+                if (field === 'pv' || field === 'r') this.renderGrid();
+            },
+
+            handleGeo(el, type) {
+                const val = el.value.trim();
+                const slot = el.closest('.slot');
+                if (type === 'cp' && val.length >= 5) {
+                    fetch(`https://geo.api.gouv.fr/communes?codePostal=${val}&fields=nom&format=json`)
+                        .then(r => r.json()).then(d => { if (d.length) slot.querySelector('.city-input').value = d[0].nom; });
+                } else if (type === 'city' && val.length > 3) {
+                    fetch(`https://geo.api.gouv.fr/communes?nom=${val}&fields=codesPostaux&format=json`)
+                        .then(r => r.json()).then(d => { if (d.length && d[0].codesPostaux) slot.querySelector('.cp-input').value = d[0].codesPostaux[0]; });
+                }
+            },
+
+
+
+            showStats() {
+                const months = {};
+                for (let i = 0; i < 12; i++) {
+                    months[`${this.year}-${(i + 1).toString().padStart(2, '0')}`] = {
+                        pv: 0, r: 0, name: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'][i]
+                    };
+                }
+                let totalY = { pv: 0, r: 0 };
+                const yPrefix = `${this.year}`;
+
+                Object.entries(this.data).forEach(([k, v]) => {
+                    if (!k.startsWith(yPrefix)) return;
+                    const mKey = k.substring(0, 7);
+                    if (months[mKey]) {
+                        const pv = this.getNum(v.pv);
+                        const r = this.getNum(v.r);
+                        months[mKey].pv += pv; months[mKey].r += r;
+                        totalY.pv += pv; totalY.r += r;
+                    }
+                });
+
+                const body = document.getElementById('statsBody');
+                body.innerHTML = '';
+                Object.values(months).forEach(m => {
+                    const pv = parseFloat(m.pv.toFixed(2));
+                    const r = parseFloat(m.r.toFixed(2));
+                    const diff = parseFloat((r - pv).toFixed(2));
+                    body.innerHTML += `
+                    <tr>
+                        <td style="text-align:left;font-weight:bold">${m.name}</td>
+                        <td style="color:var(--pv-color)">${pv}€</td>
+                        <td style="color:var(--r-color)">${r}€</td>
+                        <td style="${diff >= 0 ? 'color:#81c784' : 'color:#ef5350'}">${diff}€</td>
+                    </tr>`;
+                });
+                const tPV = parseFloat(totalY.pv.toFixed(2));
+                const tR = parseFloat(totalY.r.toFixed(2));
+                const diffY = parseFloat((tR - tPV).toFixed(2));
+                body.innerHTML += `
+                <tr style="border-top:2px solid #555; background:#2c2c2c; font-weight:bold">
+                    <td>TOTAL ANNÉE</td>
+                    <td style="color:var(--pv-color)">${tPV}€</td>
+                    <td style="color:var(--r-color)">${tR}€</td>
+                    <td style="${diffY >= 0 ? 'color:#81c784' : 'color:#ef5350'}">${diffY}€</td>
+                </tr>`;
+                document.getElementById('statsModal').style.display = 'flex';
+            },
+
+            genPDF() {
+                const el = document.getElementById('contentToPrint');
+                document.querySelectorAll('.print-only').forEach(e => e.style.display = 'block');
+                const opt = { margin: 5, filename: `Planning_${this.year}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' } };
+                html2pdf().set(opt).from(el).save().then(() => { document.querySelectorAll('.print-only').forEach(e => e.style.display = 'none'); });
+            }
+        };
+        window.addEventListener('load', () => {
+            app.init();
+        });
+    </script>
+</body>
+
+</html>
